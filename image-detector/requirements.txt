@@ -1,0 +1,30 @@
+# --- Core Web Framework ---
+fastapi
+uvicorn[standard]
+python-multipart
+
+# --- Machine Learning & Models ---
+# PyTorch and torchvision are installed via Dockerfile for GPU compatibility
+# torch
+# torchvision
+transformers
+huggingface-hub
+
+# --- Image Processing & Face Detection ---
+Pillow
+opencv-python-headless
+scikit-image
+imutils
+
+# --- General Utilities ---
+numpy
+requests
+matplotlib
+boto3
+
+timm
+safetensors
+insightface
+onnxruntime-gpu
+PyWavelets
+sentencepiece

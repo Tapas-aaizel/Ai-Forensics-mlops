@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+numpy
+opencv-python-headless
+insightface==0.7.3
+onnxruntime-gpu>=1.17.1
+boto3
+av

@@ -1,0 +1,22 @@
+# Environment variables - NEVER commit this!
+.env
+
+# Python cache and virtual environments
+__pycache__/
+*.pyc
+venv/
+*.egg-info/
+
+# Large Model Files - these should be downloaded by the user, not stored in Git
+**/dlib_tools/shape_predictor_81_face_landmarks.dat
+**/model_checkpoint/best_universal_model.pth
+
+# IDE and OS specific files
+.vscode/
+.DS_Store
+.hf_cache/
+
+**/model_checkpoints/
+*.pth
+*.onnx
+*.safetensors

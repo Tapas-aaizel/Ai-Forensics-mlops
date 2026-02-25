@@ -1,0 +1,18 @@
+fastapi
+uvicorn[standard]
+python-multipart
+requests
+numpy
+
+# Audio processing
+librosa
+soundfile
+transformers
+timm
+opencv-python-headless
+
+# For XAI heatmap generation
+matplotlib
+scipy
+boto3
+python-dotenv

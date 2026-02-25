@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
+
+
+#url 
+yt-dlp
+gallery-dl
+Pillow

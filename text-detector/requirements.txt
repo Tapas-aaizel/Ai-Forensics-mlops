@@ -1,0 +1,16 @@
+# Filename: requirements.txt
+fastapi
+uvicorn[standard]
+python-multipart
+requests
+numpy
+
+# ML and NLP libraries
+# torch and torchvision are installed in the Dockerfile
+transformers
+sentencepiece
+
+# File processing libraries
+python-docx
+pypdf
+

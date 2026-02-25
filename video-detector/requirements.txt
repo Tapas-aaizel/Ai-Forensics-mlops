@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+python-multipart
+requests
+numpy
+
+# ML and Model libraries
+# torch/torchvision are installed in Dockerfile
+transformers
+safetensors
+Pillow
+
+# Video Processing & Heatmaps
+opencv-python-headless
+matplotlib
+boto3
+av

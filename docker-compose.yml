@@ -1,0 +1,275 @@
+services:
+  # --- Multi-Modal Deepfake Detection System ---
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    image: aaizeltech/api-gateway:v10
+    container_name: api_gateway_service
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./cookies:/app/cookies  # Requires a 'cookies' folder in the root
+    networks:
+      - deepfake-net
+    depends_on:
+      - image-detector
+      - video-detector
+      - audio-detector
+      - text-detector
+    restart: unless-stopped
+
+  image-detector:
+    build:
+      context: ./image-detector
+      dockerfile: Dockerfile
+    image: aaizeltech/image-detector:v17
+    container_name: image_detector_service
+    ports:
+      - "4001:4001"
+    networks:
+      - deepfake-net
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+    env_file: .env
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  video-detector:
+    build:
+      context: ./video-detector
+      dockerfile: Dockerfile
+    image: aaizeltech/video-detector:v8
+    container_name: video_detector_service
+    ports:
+      - "4002:4002"
+    networks:
+      - deepfake-net
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+    env_file: .env
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  audio-detector:
+    build:
+      context: ./audio-detector
+      dockerfile: Dockerfile
+    image: aaizeltech/audio-detector:v4
+    container_name: audio_detector_service
+    ports:
+      - "4003:4003"
+    networks:
+      - deepfake-net
+    env_file: .env
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  text-detector:
+    build:
+      context: ./text-detector
+      dockerfile: Dockerfile
+    image: aaizeltech/text-detector:v3
+    container_name: text_detector_service
+    ports:
+      - "4004:4004"
+    networks:
+      - deepfake-net
+    volumes:
+      - huggingface-cache:/root/.cache/huggingface
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # --- E-Meeting Service ---
+  e-meeting-detector:
+    build:
+      context: ./e-meeting
+      dockerfile: Dockerfile
+    image: aaizeltech/e-meeting:v4
+    container_name: e_meeting_detection_service
+    ports:
+      - "4005:4005"
+    networks:
+      - deepfake-net
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      - video-detector
+      - audio-detector
+
+  # --- Face Matching Service ---
+  face-matching:
+    build:
+      context: ./face-matching
+      dockerfile: Dockerfile
+    image: aaizeltech/face-matching:v1
+    container_name: face_matching_service
+    ports:
+      - "6000:6000"
+    networks:
+      - deepfake-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # --- Face Search Service ---
+  face-search:
+    build:
+      context: ./face-search
+      dockerfile: Dockerfile
+    image: aaizeltech/face-search:v3
+    container_name: face_search_service
+    ports:
+      - "6002:6002"
+    networks:
+      - deepfake-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  
+  # --- Face Swap GenAI Service ---
+  face-swap:
+    build:
+      context: ./face-swap
+      dockerfile: Dockerfile
+    image: aaizeltech/face-swap:v4
+    container_name: face_swap_service
+    ports:
+      - "6003:6003"
+    networks:
+      - deepfake-net
+    env_file: .env
+    volumes:
+      - insightface-cache:/root/.insightface
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+# --- Liveness Detection Service ---
+  liveness-detector:
+    build:
+      context: ./liveness
+      dockerfile: Dockerfile
+    image: aaizeltech/liveness:v2
+    container_name: liveness_detector_service
+    ports:
+      - "6001:6001"
+    networks:
+      - deepfake-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+# --- C2PA Provenance Service ---
+  provenance-api:
+    build:
+      context: ./provenance
+      dockerfile: Dockerfile
+    image: aaizeltech/c2pa-service:v1
+    container_name: c2pa_provenance_service
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./certs:/app/certs:ro # Requires a 'certs' folder in the root
+    networks:
+      - deepfake-net
+    env_file: .env
+    restart: unless-stopped
+
+  voice-clone:
+      build:
+        context: ./voice-clone
+        dockerfile: Dockerfile
+      image: aaizeltech/voice-clone:v1
+      container_name: voice_clone_service
+      ports:
+        - "6004:6004"
+      networks:
+        - deepfake-net
+      env_file: .env
+      volumes:
+        # Cache Coqui TTS models so they persist across restarts
+        - tts-cache:/root/.local/share/tts
+      restart: unless-stopped
+      deploy:
+        resources:
+          reservations:
+            devices:
+              - driver: nvidia
+                count: all
+                capabilities: [gpu]
+  document-ocr:
+    build:
+      context: ./document-ocr
+      dockerfile: Dockerfile
+    image: aaizeltech/document-ocr:v1
+    container_name: document_ocr_service
+    ports:
+      - "7000:7000"
+    networks:
+      - deepfake-net
+    volumes:
+      - ./document-ocr/.hf_cache:/app/.hf_cache
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+# Define the shared network
+networks:
+  deepfake-net:
+    driver: bridge
+
+# Define the shared volume for model caching
+volumes:
+  huggingface-cache:
+  insightface-cache:
+  tts-cache:
